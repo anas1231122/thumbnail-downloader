@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة تنزيل الصورة المصغرة - دقة عالية</title>
+</head>
+<body>
+
+<style>
+/* **1. كود CSS للتنسيق** */
+.thumbnail-downloader-tool {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 25px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    direction: rtl; 
+    border-top: 5px solid #007bff;
+    font-family: Arial, sans-serif;
+}
+
+.thumbnail-downloader-tool h1 {
+    color: #333;
+    font-size: 26px;
+    margin-bottom: 25px;
+}
+
+.thumbnail-downloader-tool label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #555;
+    text-align: right;
+}
+
+#bloggerLink {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.thumbnail-downloader-tool button {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background-color 0.3s;
+    font-weight: bold;
+}
+
+.thumbnail-downloader-tool button:hover {
+    background-color: #0056b3;
+}
+
+#result {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #e9f7ff;
+    border: 1px dashed #007bff;
+    border-radius: 8px;
+    min-height: 80px; 
+}
+
+#result img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    margin-top: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#result a {
+    display: block;
+    margin-top: 20px;
+    background-color: #28a745; 
+    color: white;
+    padding: 12px 25px;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    max-width: 250px;
+    margin-left: auto;
+    margin-right: auto;
+}
+</style>
+
+<div class="thumbnail-downloader-tool">
+    <h1>أداة تنزيل الصورة المصغرة لمنشورات بلوغر</h1>
+    
+    <label for="bloggerLink">ضع رابط صورة بلوغر هنا (يجب أن يكون رابط صورة وليس رابط منشور):</label>
+    <input type="url" id="bloggerLink" placeholder="مثال: https://.../s320/image-name.jpg" required>
+    
+    <button onclick="getThumbnail()">تنزيل الصورة المصغرة</button>
+    
+    <div id="result">
+        </div>
+</div>
+
+<script>
+function getThumbnail() {
+    const linkInput = document.getElementById('bloggerLink').value.trim();
+    const resultDiv = document.getElementById('result');
+    resultDiv.innerHTML = '<p>جاري معالجة الرابط...</p>';
+
+    if (!linkInput) {
+        resultDiv.innerHTML = '<p style="color: red;">الرجاء إدخال رابط صالح.</p>';
+        return;
+    }
+
+    let finalImageUrl = linkInput;
+    
+    // التعبير النمطي (Regex) للبحث عن محددات الحجم الشائعة في روابط صور بلوغر
+    const sizeRegex = /\/s\d{2,4}(|-c|-p|-n)/i; 
+    const otherSizeRegex = /(\/w\d{2,4}-h\d{2,4}|\/w\d{2,4}|\/h\d{2,4}|\/w\d{2,4}-h\d{2,4}-p)/i; 
+
+    let isBloggerImageLink = false;
+
+    // 1. محاولة استبدال مُحدِّد الحجم بأعلى دقة (/s1600)
+    if (finalImageUrl.match(sizeRegex) || finalImageUrl.match(otherSizeRegex)) {
+         
+         // استبدال مُحدِّد الحجم بـ /s1600 (أعلى دقة شائعة)
+         finalImageUrl = finalImageUrl.replace(sizeRegex, '/s1600').replace(otherSizeRegex, '/s1600');
+         
+         // إزالة أي إضافات مثل -c (crop) أو -p (padding) لضمان الدقة الكاملة
+         finalImageUrl = finalImageUrl.replace(/-c/g, '').replace(/-p/g, ''); 
+         isBloggerImageLink = true;
+
+    } else if (finalImageUrl.includes('.jpg') || finalImageUrl.includes('.png') || finalImageUrl.includes('.webp')) {
+        // إذا كان رابط صورة ولكنه لا يحتوي على مُحدِّد حجم بلوغر، سنفترض أنه رابط كامل.
+        isBloggerImageLink = true;
+    } 
+
+    if (isBloggerImageLink) {
+        // عرض الصورة ورابط التنزيل
+        resultDiv.innerHTML = `
+            <p>تم استخراج رابط الصورة بنجاح!</p>
+            <img src="${finalImageUrl}" alt="Thumbnail">
+            <br>
+            <a href="${finalImageUrl}" download="blogger_thumbnail_${new Date().getTime()}.jpg" target="_blank">اضغط هنا لتنزيل الصورة بدقة عالية</a>
+            <p style="font-size: 12px; margin-top: 15px; color: #555;">(ملاحظة: تحتاج إلى رابط الصورة المصغرة الذي استخرجته من كود المنشور.)</p>
+        `;
+    } else {
+        resultDiv.innerHTML = '<p style="color: red;">عذراً، لم يتم العثور على رابط صورة صالح لبلوغر. يرجى إدخال رابط يخص صورة مباشرة.</p>';
+    }
+}
+</script>
+
+</body>
+</html>
